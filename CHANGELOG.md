@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5 (8 Dec 2026)
+
+- New `better_broadlink.mark` action: sets an on/off pair's switch to on or off without sending anything, for when
+  the device was changed with its own remote, so Home Assistant shows what it's really doing. With `is_on` left out
+  the switch flips. The next turn on or turn off sends its code as before.
+
 ## 0.1.4 (22 Nov 2026)
 
 - Asks for broadlink-async 1.2.1 or newer instead of exactly 1.2.1, so it follows Home Assistant's own Broadlink

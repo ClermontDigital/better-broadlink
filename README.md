@@ -37,6 +37,7 @@ And these actions:
 | `better_broadlink.send` | Sends a recorded code by name (the first one, for a pair) |
 | `better_broadlink.forget` | Deletes a recorded command and its entity |
 | `better_broadlink.cancel_recording` | Stops waiting |
+| `better_broadlink.mark` | Sets a switch to on or off without sending anything, for when the device was changed with its own remote (`is_on: true` or `false`; left out, it flips) |
 
 ## Install
 

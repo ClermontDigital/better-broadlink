@@ -17,6 +17,7 @@
     "add": {"service": "mdi:plus-circle-outline"},
     "send": {"service": "mdi:remote"},
     "forget": {"service": "mdi:delete-outline"},
-    "cancel_recording": {"service": "mdi:stop-circle-outline"}
+    "cancel_recording": {"service": "mdi:stop-circle-outline"},
+    "mark": {"service": "mdi:check-circle-outline"}
   }
 }

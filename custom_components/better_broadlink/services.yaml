@@ -70,3 +70,12 @@ cancel_recording:
       selector:
         config_entry:
           integration: better_broadlink
+mark:
+  target:
+    entity:
+      integration: better_broadlink
+      domain: switch
+  fields:
+    is_on:
+      selector:
+        boolean:

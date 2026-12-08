@@ -12,6 +12,7 @@ ATTR_NAME = "name"
 ATTR_TOGGLE = "toggle"
 ATTR_WINDOW = "window"
 ATTR_ICON = "icon"
+ATTR_IS_ON = "is_on"
 ATTR_CODES = "codes"
 
 # How long each press is waited for, in seconds.

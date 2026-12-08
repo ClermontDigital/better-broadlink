@@ -171,6 +171,25 @@ async def test_codes_recorded_elsewhere_can_be_added(hass, entry, remote):
         await hass.services.async_call(DOMAIN, "add", {"name": "Three", "codes": [b64(TURBO_ON)] * 3}, blocking=True)
 
 
+async def test_a_switch_can_be_marked_without_sending(hass, entry, remote):
+    remote.heard = [TURBO_ON, TURBO_OFF]
+    await record(hass, "Aircon turbo", toggle=True)
+    await hass.async_block_till_done()
+    switch = "switch.rainbowremote_aircon_turbo"
+    assert hass.states.get(switch).state == "off"
+
+    await hass.services.async_call(DOMAIN, "mark", {"entity_id": switch, "is_on": True}, blocking=True)
+    assert hass.states.get(switch).state == "on"
+    await hass.services.async_call(DOMAIN, "mark", {"entity_id": switch}, blocking=True)
+    assert hass.states.get(switch).state == "off"
+    await hass.services.async_call(DOMAIN, "mark", {"entity_id": switch}, blocking=True)
+    assert hass.states.get(switch).state == "on"
+    assert remote.sent == []
+
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+    assert remote.sent == [TURBO_OFF]
+
+
 async def test_send_and_forget_by_name(hass, entry, remote):
     remote.heard = [TURBO_ON]
     await record(hass, "Aircon clean")

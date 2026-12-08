@@ -57,3 +57,9 @@ class CommandSwitch(CommandEntity, SwitchEntity, RestoreEntity):
         await self.hub.async_send(self.command.codes[1])
         self._attr_is_on = False
         self.async_write_ha_state()
+
+    async def async_mark(self, is_on: bool | None = None) -> None:
+        """Set the state without sending anything, for when the device was changed with its own remote. Without
+        is_on, flip it."""
+        self._attr_is_on = (not self._attr_is_on) if is_on is None else is_on
+        self.async_write_ha_state()

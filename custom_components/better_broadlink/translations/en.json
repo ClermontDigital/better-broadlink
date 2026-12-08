@@ -87,6 +87,13 @@
       "fields": {
         "config_entry_id": {"name": "Remote", "description": "Which Broadlink remote. Only needed when there's more than one."}
       }
+    },
+    "mark": {
+      "name": "Mark as on or off",
+      "description": "Sets an on/off pair's switch to on or off without sending anything, for when the device was changed with its own remote. Leave On out to flip it.",
+      "fields": {
+        "is_on": {"name": "On", "description": "On or off. Left out, the switch flips."}
+      }
     }
   },
   "exceptions": {

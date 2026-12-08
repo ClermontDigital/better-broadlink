@@ -8,13 +8,14 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ConfigEntryNotReady, ServiceValidationError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, service
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     ATTR_CODES,
     ATTR_CONFIG_ENTRY_ID,
     ATTR_ICON,
+    ATTR_IS_ON,
     ATTR_NAME,
     ATTR_TOGGLE,
     ATTR_WINDOW,
@@ -91,6 +92,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.services.async_register(DOMAIN, "send", send, NAME_SCHEMA)
     hass.services.async_register(DOMAIN, "forget", forget, NAME_SCHEMA)
     hass.services.async_register(DOMAIN, "cancel_recording", cancel, CANCEL_SCHEMA)
+    service.async_register_platform_entity_service(
+        hass, DOMAIN, "mark", entity_domain=Platform.SWITCH, schema={vol.Optional(ATTR_IS_ON): cv.boolean},
+        func="async_mark",
+    )
     return True
 
 
