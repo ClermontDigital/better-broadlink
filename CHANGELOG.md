@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.6 (21 Dec 2026)
+
+- **No change to the integration.** The automatic tests now keep habluetooth below version 10. Version 10
+  removed something Home Assistant's test tools patch before every test, so every test run failed.
+
 ## 0.1.5 (8 Dec 2026)
 
 - New `better_broadlink.mark` action: sets an on/off pair's switch to on or off without sending anything, for when
