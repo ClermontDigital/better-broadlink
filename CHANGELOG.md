@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.8 (29 Dec 2026)
+
+- The buttons, switches and the Recording sensor now show as unavailable while the remote isn't answering (off the
+  wifi, unplugged), instead of looking fine and failing when pressed. A send that gets no answer marks it; the next
+  send that works clears it, and so does a small check every 5 minutes (every 90 seconds while it's away). The check
+  never runs during a send or a recording. The log says once that it stopped answering and once that it's back.
+- A remote whose address changed can be followed. **Settings → Devices & services → Better Broadlink → ⋮ →
+  Reconfigure** asks for the new address and takes it only if the same remote answers there. And when Home Assistant
+  sees the network give a remote that's already set up a new address, the address is updated by itself. Other
+  Broadlink devices on the network are never offered, and a remote set up by host name keeps its host name.
+- Unloading or reloading during a recording no longer leaves a timer running afterwards.
+
 ## 0.1.7 (28 Dec 2026)
 
 - **No change to the integration.** The automatic tests now use Home Assistant's own test package

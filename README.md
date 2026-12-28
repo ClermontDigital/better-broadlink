@@ -54,6 +54,10 @@ Needs Home Assistant 2026.11 or later (the release that moved its Broadlink inte
 **Settings → Devices & services → Add integration → Better Broadlink**, and give the remote's address. If Home
 Assistant's Broadlink integration already has one, its address is filled in.
 
+If the remote gets a new address later (a new lease from your router), Home Assistant usually notices and Better
+Broadlink follows it by itself. If it doesn't, open the remote's **⋮ → Reconfigure** and give the new address: it's
+taken only when the same remote answers there, and the recorded buttons are kept.
+
 ## Record a button
 
 1. Hold the remote a hand's width from the Broadlink, pointing at it.
@@ -99,6 +103,8 @@ actions:
 
 ## Notes
 
+- While the remote isn't answering (off the wifi, unplugged) its entities show as unavailable. They come back
+  within a minute or two of the remote coming back.
 - Infrared only for now. The codes are kept in `.storage/better_broadlink.<entry id>` and go with Home Assistant's backups.
 - Air conditioner remotes send their whole setting with every press, so a recorded Turbo also sends the mode, fan and
   temperature the remote showed while it was recorded.
