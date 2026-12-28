@@ -6,7 +6,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity import Entity
 
-from .const import DOMAIN, SIGNAL_COMMANDS
+from .const import DOMAIN, SIGNAL_AVAILABLE, SIGNAL_COMMANDS
 from .hub import BetterBroadlinkHub, Command
 
 
@@ -30,6 +30,20 @@ class BetterBroadlinkEntity(Entity):
             model=hub.model,
         )
 
+    @property
+    def available(self) -> bool:
+        """Unavailable while the remote isn't answering."""
+        return self.hub.available
+
+    async def async_added_to_hass(self) -> None:
+        """Follow the remote going away and coming back."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass, SIGNAL_AVAILABLE.format(self.hub.entry.entry_id), self.async_write_ha_state
+            )
+        )
+
 
 class CommandEntity(BetterBroadlinkEntity):
     """The entity of a recorded command (a button, or a switch for an on/off pair)."""
@@ -48,8 +62,8 @@ class CommandEntity(BetterBroadlinkEntity):
 
     @property
     def available(self) -> bool:
-        """Unavailable while the remote has no session."""
-        return self.hub.api is not None and self.slug in self.hub.commands
+        """Unavailable while the remote isn't answering."""
+        return super().available and self.slug in self.hub.commands
 
     async def async_added_to_hass(self) -> None:
         """Follow the command when it's recorded again (a new name or icon)."""

@@ -16,6 +16,7 @@ from broadlink_async.exceptions import (
     AuthorizationError,
     BroadlinkException,
     CaptureInProgressError,
+    NetworkTimeoutError,
 )
 
 from homeassistant.config_entries import ConfigEntry
@@ -31,6 +32,8 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from .const import (
+    CHECK_INTERVAL,
+    CHECK_INTERVAL_OFFLINE,
     CONF_DEVTYPE,
     CONF_MAC,
     CONF_MODEL,
@@ -38,6 +41,7 @@ from .const import (
     PAUSE_BETWEEN_PRESSES,
     RECORDING_SHOWN_FOR,
     REARM_INTERVAL,
+    SIGNAL_AVAILABLE,
     SIGNAL_COMMANDS,
     STORAGE_VERSION,
     RecordingStatus,
@@ -128,6 +132,7 @@ class BetterBroadlinkHub:
         self.hass = hass
         self.entry = entry
         self.api: blk.Device | None = None
+        self.available = False
         self.commands: dict[str, Command] = {}
         self.recording = Recording()
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}")
@@ -137,6 +142,9 @@ class BetterBroadlinkHub:
         self._cancel_requested = False
         self._listeners: list[Callable[[], None]] = []
         self._back_to_idle: Callable[[], None] | None = None
+        self._check_timer: Callable[[], None] | None = None
+        self._check_task: asyncio.Task | None = None
+        self._closed = False
 
     @property
     def mac(self) -> str:
@@ -164,9 +172,17 @@ class BetterBroadlinkHub:
             await api.aclose()
             raise
         self.api = api
+        self.available = True
+        self._schedule_check()
 
     async def async_close(self) -> None:
         """Stop a recording and close the session."""
+        self._closed = True
+        if self._check_timer is not None:
+            self._check_timer()
+            self._check_timer = None
+        if self._check_task is not None:
+            self._check_task.cancel()
         if self._back_to_idle is not None:
             self._back_to_idle()
             self._back_to_idle = None
@@ -196,9 +212,60 @@ class BetterBroadlinkHub:
             try:
                 await self._async_request(self.api.send_data, packet)
             except (BroadlinkException, OSError) as err:
+                if isinstance(err, (NetworkTimeoutError, OSError)):
+                    self._set_available(False, err)   # no answer; any other error came from the remote itself
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="send_failed", translation_placeholders={"error": str(err)}
                 ) from err
+            self._set_available(True)
+
+    # Whether the remote answers
+
+    @callback
+    def _set_available(self, available: bool, err: Exception | None = None) -> None:
+        """Note whether the remote answers; say so in the log and tell the entities when that changes."""
+        if available == self.available or self._closed:
+            return
+        self.available = available
+        if available:
+            _LOGGER.info("%s is answering again", self.entry.title)
+        else:
+            _LOGGER.warning("%s isn't answering at %s: %s", self.entry.title, self.entry.data[CONF_HOST], err)
+        async_dispatcher_send(self.hass, SIGNAL_AVAILABLE.format(self.entry.entry_id))
+        self._schedule_check()   # sooner while it's away
+
+    @callback
+    def _schedule_check(self) -> None:
+        if self._check_timer is not None:
+            self._check_timer()
+        self._check_timer = async_call_later(
+            self.hass, CHECK_INTERVAL if self.available else CHECK_INTERVAL_OFFLINE, self._async_check_due
+        )
+
+    @callback
+    def _async_check_due(self, _now: datetime) -> None:
+        self._check_timer = None
+        checking = self._check_task is not None and not self._check_task.done()
+        if self._record_task is not None or self._send_lock.locked() or checking:
+            self._schedule_check()   # busy with the remote: leave it alone, a send says more than a check would
+            return
+        self._check_task = self.entry.async_create_background_task(
+            self.hass, self._async_check(), f"{DOMAIN} check {self.entry.entry_id}"
+        )
+
+    async def _async_check(self) -> None:
+        """Ask the remote for a hello (one small packet, no session), holding sends back meanwhile."""
+        assert self.api is not None
+        try:
+            async with self._send_lock:
+                await self.api.hello()
+        except (BroadlinkException, OSError) as err:
+            self._set_available(False, err)
+        else:
+            self._set_available(True)
+        finally:
+            if not self._closed and self._check_timer is None:
+                self._schedule_check()
 
     # Recording
 
@@ -215,6 +282,8 @@ class BetterBroadlinkHub:
         if self._back_to_idle is not None:
             self._back_to_idle()
             self._back_to_idle = None
+        if self._closed:
+            return   # unloaded mid-recording: nobody is left to tell, and no timer may outlive the entry
         if status in (RecordingStatus.RECORDED, RecordingStatus.NOTHING_HEARD, RecordingStatus.CANCELLED):
             # Say how it went for a while, then go back to Idle so a dashboard banner doesn't linger.
             self._back_to_idle = async_call_later(self.hass, RECORDING_SHOWN_FOR, self._async_idle)
@@ -264,6 +333,8 @@ class BetterBroadlinkHub:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="already_recording")
         presses = 2 if toggle else 1
         self._record_task = asyncio.current_task()
+        if self._check_task is not None:
+            self._check_task.cancel()   # a check mustn't talk to the remote while it listens
         self._cancel_requested = False
         codes: list[str] = []
         try:

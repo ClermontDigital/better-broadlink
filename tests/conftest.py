@@ -4,6 +4,7 @@ import base64
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from broadlink_async.exceptions import NetworkTimeoutError
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
@@ -30,15 +31,28 @@ class FakeRemote:
         self.heard: list = []          # what each capture window will hear: bytes, None (nothing) or WAIT
         self.sent: list[bytes] = []
         self.auths = 0
+        self.hellos = 0
+        self.offline = False           # True: it has dropped off the network, nothing gets an answer
         self.fail_next_send_with = None
         self.windows: list[dict] = []
         self.closed = False
 
+    def _answer(self) -> None:
+        if self.offline:
+            raise NetworkTimeoutError(-4000, "Network timeout", "No response received within 10s")
+
     async def auth(self) -> bool:
+        self._answer()
         self.auths += 1
         return True
 
+    async def hello(self) -> bool:
+        self.hellos += 1
+        self._answer()
+        return True
+
     async def send_data(self, data: bytes) -> None:
+        self._answer()
         if (err := self.fail_next_send_with) is not None:
             self.fail_next_send_with = None
             raise err

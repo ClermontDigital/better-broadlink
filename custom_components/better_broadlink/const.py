@@ -27,10 +27,17 @@ PAUSE_BETWEEN_PRESSES = 1.5
 # How long the Recording sensor says how a recording went before it goes back to Idle, in seconds.
 RECORDING_SHOWN_FOR = 60
 
+# How often the remote is asked whether it's still there, in seconds: now and then while it answers, sooner while
+# it doesn't (so its entities come back soon after it does). A send that fails or works says so straight away.
+CHECK_INTERVAL = 300
+CHECK_INTERVAL_OFFLINE = 90
+
 STORAGE_VERSION = 1
 
 # Dispatcher signal, per config entry: a recorded command was added, changed or forgotten.
 SIGNAL_COMMANDS = f"{DOMAIN}_commands_{{}}"
+# Dispatcher signal, per config entry: the remote stopped answering, or answers again.
+SIGNAL_AVAILABLE = f"{DOMAIN}_available_{{}}"
 
 
 class RecordingStatus(StrEnum):
