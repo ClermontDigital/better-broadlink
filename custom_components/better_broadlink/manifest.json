@@ -5,6 +5,17 @@
     "@ClermontDigital"
   ],
   "config_flow": true,
+  "dhcp": [
+    {"macaddress": "34EA34*"},
+    {"macaddress": "24DFA7*"},
+    {"macaddress": "A043B0*"},
+    {"macaddress": "B4430D*"},
+    {"macaddress": "C8F742*"},
+    {"macaddress": "E81656*"},
+    {"macaddress": "E87072*"},
+    {"macaddress": "EC0BAE*"},
+    {"macaddress": "780F77*"}
+  ],
   "documentation": "https://github.com/ClermontDigital/better-broadlink",
   "integration_type": "device",
   "iot_class": "assumed_state",

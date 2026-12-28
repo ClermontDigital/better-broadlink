@@ -12,14 +12,26 @@
           "host": "Its IP address or host name, for example 192.168.1.27.",
           "name": "Leave empty to use the name the remote reports."
         }
+      },
+      "reconfigure": {
+        "title": "Change the remote's address",
+        "description": "Where {name} is now, for when your router has given it a new address. Its recorded buttons are kept.",
+        "data": {
+          "host": "Address"
+        },
+        "data_description": {
+          "host": "Its IP address or host name, for example 192.168.1.27."
+        }
       }
     },
     "error": {
       "cannot_connect": "No Broadlink device answered at that address.",
-      "not_a_remote": "That Broadlink device can't record infrared (it isn't a universal remote)."
+      "not_a_remote": "That Broadlink device can't record infrared (it isn't a universal remote).",
+      "another_device": "That's a different Broadlink, not this remote. To use it, add it as a new remote."
     },
     "abort": {
-      "already_configured": "That remote is already set up."
+      "already_configured": "That remote is already set up.",
+      "not_set_up": "That Broadlink isn't set up in Better Broadlink. Add it by its address."
     }
   },
   "entity": {
