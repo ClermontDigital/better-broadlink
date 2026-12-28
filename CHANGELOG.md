@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7 (28 Dec 2026)
+
+- **No change to the integration.** The automatic tests now use Home Assistant's own test package
+  (`pytest-homeassistant`) in place of `pytest-homeassistant-custom-component`, which has been discontinued. They
+  run against the current Home Assistant (2026.12) again, and the habluetooth pin is gone.
+- The tests use broadlink-async 1.4.1, the version Home Assistant 2026.12 ships (was 1.2.1).
+
 ## 0.1.6 (21 Dec 2026)
 
 - **No change to the integration.** The automatic tests now keep habluetooth below version 10. Version 10

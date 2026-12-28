@@ -5,12 +5,10 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.better_broadlink.const import CONF_DEVTYPE, CONF_MAC, CONF_MODEL, DOMAIN
 from homeassistant.const import CONF_HOST
-
-pytest_plugins = ["pytest_homeassistant_custom_component"]
 
 MAC = "e81656b7ea95"
 HOST = "192.168.1.27"
@@ -56,11 +54,6 @@ class FakeRemote:
 
     async def aclose(self) -> None:
         self.closed = True
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations):
-    yield
 
 
 @pytest.fixture

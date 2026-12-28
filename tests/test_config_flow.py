@@ -2,7 +2,7 @@
 from unittest.mock import patch
 
 from broadlink_async.exceptions import NetworkTimeoutError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.better_broadlink.const import CONF_DEVTYPE, CONF_MAC, CONF_MODEL, DOMAIN
 from homeassistant.config_entries import SOURCE_USER

@@ -14,3 +14,6 @@ __pycache__/
 .env
 *.log
 
+
+# written by the Home Assistant test package
+tests/testing_config/
